@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kereta Edukasi - Olah Vokal Huruf & Angka</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        /* Animasi Awan */
+        @keyframes drift {
+            from { transform: translateX(-180px); }
+            to { transform: translateX(110vw); }
+        }
+        .cloud-1 { animation: drift 36s linear infinite; }
+        .cloud-2 { animation: drift 48s linear infinite; animation-delay: -18s; }
+
+        /* Animasi Asap Cerobong */
+        @keyframes puff {
+            0% { transform: translate(0, 0) scale(0.4); opacity: 0.9; }
+            50% { transform: translate(-22px, -30px) scale(1.1); opacity: 0.7; }
+            100% { transform: translate(-50px, -60px) scale(1.6); opacity: 0; }
+        }
+        .smoke-1 { animation: puff 1.8s ease-out infinite; }
+        .smoke-2 { animation: puff 1.8s ease-out infinite 0.6s; }
+        .smoke-3 { animation: puff 1.8s ease-out infinite 1.2s; }
+
+        /* Animasi Roda Berputar */
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .wheel-spin {
+            transform-origin: center;
+            transform-box: fill-box;
+            animation: spin 0.9s linear infinite;
+        }
+        .paused .wheel-spin {
+            animation-play-state: paused;
+        }
+
+        /* Animasi Gerbong Aktif (Sorotan Emas Putus-putus) */
+        @keyframes pulseGold {
+            0%, 100% { box-shadow: 0 0 0 4px #facc15, 0 0 18px 4px rgba(250, 204, 21, 0.85); transform: scale(1.06); }
+            50% { box-shadow: 0 0 0 6px #fde047, 0 0 26px 8px rgba(250, 204, 21, 1); transform: scale(1.1); }
+        }
+        .wagon-active {
+            border: 4px dashed #fef08a !important;
+            animation: pulseGold 1.2s ease-in-out infinite;
+            z-index: 20;
+        }
+
+        /* Animasi Mikrofon Mendengarkan */
+        @keyframes micPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); }
+        }
+        .mic-listening {
+            background: linear-gradient(to bottom, #ef4444, #dc2626) !important;
+            animation: micPulse 1.3s infinite;
+        }
+
+        /* Animasi Kereta Berangkat ke Kanan */
+        .main-train-drive {
+            transition: transform 2.6s cubic-bezier(0.32, 0, 0.67, 0);
+            will-change: transform;
+        }
+        .train-depart {
+            transform: translateX(130vw);
+        }
+
+        /* Animasi Getar Halus */
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .shake { animation: gentleShake 0.4s ease-in-out; }
+
+        /* Tombol 3D */
+        .btn-3d {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.2) !important;
+        }
+
+        /* Konfeti */
+        @keyframes confettiFall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        .confetti {
+            position: fixed;
+            top: 0;
+            width: 11px;
+            height: 11px;
+            border-radius: 3px;
+            pointer-events: none;
+            z-index: 60;
+            animation: confettiFall linear forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-sky-400 via-sky-200 to-emerald-100 flex flex-col justify-between relative overflow-x-hidden">
+
+    <!-- ==================== LATAR BELAKANG ==================== -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div class="absolute top-5 right-8 w-20 h-20 sm:w-24 sm:h-24 bg-yellow-300 rounded-full shadow-[0_0_45px_#fde047]"></div>
+        <svg class="cloud-1 absolute top-10 w-32 text-white/85" viewBox="0 0 120 60" fill="currentColor">
+            <path d="M25,50 L95,50 C108,50 115,40 112,28 C110,18 100,14 90,17 C84,5 68,2 56,10 C48,4 34,8 30,18 C16,18 6,28 8,40 C10,46 17,50 25,50 Z"/>
+        </svg>
+        <svg class="cloud-2 absolute top-24 w-28 text-white/75" viewBox="0 0 120 60" fill="currentColor">
+            <path d="M25,50 L95,50 C108,50 115,40 112,28 C110,18 100,14 90,17 C84,5 68,2 56,10 C48,4 34,8 30,18 C16,18 6,28 8,40 C10,46 17,50 25,50 Z"/>
+        </svg>
+    </div>
+
+    <!-- ==================== HEADER ATAS ==================== -->
+    <header class="relative z-20 w-full px-3 py-2.5 sm:px-6 sm:py-3 flex flex-wrap justify-between items-center gap-2">
+        <div class="flex items-center gap-2">
+            <div class="bg-orange-500 text-white font-bold px-3.5 py-1.5 rounded-2xl border-4 border-white shadow-md text-sm sm:text-lg flex items-center gap-1.5">
+                <span>Stage</span>
+                <span id="stageNumber" class="bg-white text-orange-600 px-2 rounded-lg">1</span>
+            </div>
+            <h1 class="hidden md:block text-2xl font-bold text-white drop-shadow-[0_3px_0_#0284c7]">
+                Kereta Edukasi
+            </h1>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Counter Gerbong Terkumpul -->
+            <div class="bg-emerald-500 text-white font-bold px-3.5 py-1.5 rounded-2xl border-4 border-white shadow-md text-sm sm:text-lg flex items-center gap-2">
+                <span>🚃 Gerbong:</span>
+                <span id="collectedCount" class="bg-white text-emerald-700 px-2 rounded-lg">0 / 9</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== PESAN UMPAN BALIK (BANNER) ==================== -->
+    <div class="relative z-20 px-4 flex justify-center min-h-[44px] items-center">
+        <div id="feedbackBanner" class="bg-white/95 text-slate-700 font-bold text-sm sm:text-lg px-5 py-1.5 rounded-full border-4 border-sky-300 shadow-md text-center transition-all duration-300">
+            Ketuk gerbong mana saja, lalu tekan tombol <strong>Bicara</strong>!
+        </div>
+    </div>
+
+    <!-- ==================== AREA REL 3 CABANG -> 1 JALUR UTAMA ==================== -->
+    <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-2 sm:px-4 flex flex-col justify-center my-2">
+        <div class="relative w-full bg-emerald-500/90 border-4 border-emerald-700 rounded-3xl shadow-xl p-2 sm:p-4 overflow-hidden">
+            
+            <!-- SVG Rel 3 Cabang Menyatu di Wesel ke 1 Jalur Utama (Kanan) -->
+            <svg viewBox="0 0 1000 320" class="w-full h-full absolute inset-0 pointer-events-none" preserveAspectRatio="none">
+                <!-- Bantalan Rel Cabang Atas -->
+                <path d="M 10 56 L 460 56 C 530 56, 560 160, 620 160 L 990 160" fill="none" stroke="#78350f" stroke-width="26" stroke-dasharray="10 14"/>
+                <!-- Bantalan Rel Cabang Tengah -->
+                <path d="M 10 160 L 990 160" fill="none" stroke="#78350f" stroke-width="26" stroke-dasharray="10 14"/>
+                <!-- Bantalan Rel Cabang Bawah -->
+                <path d="M 10 264 L 460 264 C 530 264, 560 160, 620 160 L 990 160" fill="none" stroke="#78350f" stroke-width="26" stroke-dasharray="10 14"/>
+
+                <!-- Besi Rel Atas -->
+                <path d="M 10 56 L 460 56 C 530 56, 560 160, 620 160 L 990 160" fill="none" stroke="#cbd5e1" stroke-width="10"/>
+                <path d="M 10 56 L 460 56 C 530 56, 560 160, 620 160 L 990 160" fill="none" stroke="#475569" stroke-width="4"/>
+
+                <!-- Besi Rel Tengah -->
+                <path d="M 10 160 L 990 160" fill="none" stroke="#cbd5e1" stroke-width="10"/>
+                <path d="M 10 160 L 990 160" fill="none" stroke="#475569" stroke-width="4"/>
+
+                <!-- Besi Rel Bawah -->
+                <path d="M 10 264 L 460 264 C 530 264, 560 160, 620 160 L 990 160" fill="none" stroke="#cbd5e1" stroke-width="10"/>
+                <path d="M 10 264 L 460 264 C 530 264, 560 160, 620 160 L 990 160" fill="none" stroke="#475569" stroke-width="4"/>
+
+                <!-- Indikator Wesel (Junction) -->
+                <circle cx="620" cy="160" r="14" fill="#facc15" stroke="#b45309" stroke-width="4"/>
+            </svg>
+
+            <!-- Grid Konten: Kiri (3 Cabang Gerbong) & Kanan (Jalur Utama Kereta) -->
+            <div class="relative z-10 grid grid-cols-12 items-center min-h-[260px] sm:min-h-[300px] gap-2">
+                
+                <!-- KIRI: 3 Rel Cabang (Atas, Tengah, Bawah) -->
+                <div class="col-span-7 sm:col-span-6 flex flex-col justify-between h-full py-2 sm:py-3 gap-4 sm:gap-6">
+                    <!-- Cabang 0 (Atas) -->
+                    <div id="branch-0" class="flex items-center justify-start gap-1.5 sm:gap-3 pl-1 sm:pl-3 min-h-[62px] sm:min-h-[76px]">
+                        <span class="hidden sm:inline-block bg-emerald-800/80 text-white text-xs font-bold px-2 py-0.5 rounded-lg">Atas</span>
+                    </div>
+                    <!-- Cabang 1 (Tengah) -->
+                    <div id="branch-1" class="flex items-center justify-start gap-1.5 sm:gap-3 pl-1 sm:pl-3 min-h-[62px] sm:min-h-[76px]">
+                        <span class="hidden sm:inline-block bg-emerald-800/80 text-white text-xs font-bold px-2 py-0.5 rounded-lg">Tengah</span>
+                    </div>
+                    <!-- Cabang 2 (Bawah) -->
+                    <div id="branch-2" class="flex items-center justify-start gap-1.5 sm:gap-3 pl-1 sm:pl-3 min-h-[62px] sm:min-h-[76px]">
+                        <span class="hidden sm:inline-block bg-emerald-800/80 text-white text-xs font-bold px-2 py-0.5 rounded-lg">Bawah</span>
+                    </div>
+                </div>
+
+                <!-- KANAN: Jalur Utama (Gerbong Tergabung + Lokomotif CC201) -->
+                <div class="col-span-5 sm:col-span-6 flex items-center justify-end pr-1 sm:pr-2 overflow-visible">
+                    <div id="mainTrain" class="main-train-drive paused flex items-end gap-0.5 sm:gap-1">
+                        <!-- Gerbong yang berhasil digabung akan masuk ke sini -->
+                        <div id="attachedWagons" class="flex items-end gap-0.5 sm:gap-1 flex-row-reverse"></div>
+
+                        <!-- Lokomotif CC201 Ceria (Menghadap ke Kanan) -->
+                        <div class="relative shrink-0 w-[110px] sm:w-[155px] md:w-[180px]">
+                            <!-- Asap -->
+                            <div class="absolute -top-5 right-7 sm:right-10 pointer-events-none">
+                                <div class="smoke-1 absolute w-5 h-5 sm:w-7 sm:h-7 bg-white rounded-full opacity-80"></div>
+                                <div class="smoke-2 absolute w-4 h-4 sm:w-6 sm:h-6 bg-white/90 rounded-full opacity-80"></div>
+                                <div class="smoke-3 absolute w-6 h-6 sm:w-8 sm:h-8 bg-white/80 rounded-full opacity-80"></div>
+                            </div>
+                            <!-- SVG Lokomotif menghadap Kanan (scale-x-[-1] dari versi asli) -->
+                            <svg viewBox="0 0 220 135" class="w-full h-auto drop-shadow-md transform -scale-x-100">
+                                <polygon points="10,110 28,90 28,115" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+                                <rect x="24" y="96" width="184" height="16" rx="4" fill="#1e293b"/>
+                                <rect x="206" y="100" width="12" height="7" rx="2" fill="#475569"/>
+                                <path d="M26,96 L26,64 L54,50 L80,50 L80,96 Z" fill="#f97316" stroke="#9a3412" stroke-width="2.5"/>
+                                <rect x="27" y="76" width="53" height="8" fill="#fef08a"/>
+                                <rect x="27" y="84" width="53" height="6" fill="#dc2626"/>
+                                <path d="M76,96 L76,28 C76,22 82,20 88,20 L132,20 C138,20 142,24 142,30 L142,96 Z" fill="#fb923c" stroke="#9a3412" stroke-width="2.5"/>
+                                <path d="M72,26 L146,26 L142,16 L76,16 Z" fill="#16a34a" stroke="#14532d" stroke-width="2"/>
+                                <rect x="82" y="34" width="22" height="24" rx="4" fill="#bae6fd" stroke="#0369a1" stroke-width="2"/>
+                                <rect x="110" y="34" width="24" height="24" rx="4" fill="#bae6fd" stroke="#0369a1" stroke-width="2"/>
+                                <rect x="142" y="42" width="66" height="54" rx="5" fill="#fefce8" stroke="#9a3412" stroke-width="2.5"/>
+                                <rect x="142" y="72" width="66" height="14" fill="#f97316"/>
+                                <rect x="142" y="86" width="66" height="10" fill="#dc2626"/>
+                                <path d="M52,50 L50,30 L68,30 L66,50 Z" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+                                <rect x="47" y="26" width="24" height="7" rx="3" fill="#dc2626"/>
+                                <circle cx="28" cy="60" r="6" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+                                <circle cx="48" cy="66" r="2.5" fill="#1e293b"/>
+                                <path d="M40,70 Q48,76 56,70" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+                                <g class="wheel-spin">
+                                    <circle cx="52" cy="112" r="15" fill="#334155" stroke="#facc15" stroke-width="4"/>
+                                    <circle cx="52" cy="112" r="5" fill="#ef4444"/>
+                                </g>
+                                <g class="wheel-spin">
+                                    <circle cx="105" cy="112" r="15" fill="#334155" stroke="#facc15" stroke-width="4"/>
+                                    <circle cx="105" cy="112" r="5" fill="#ef4444"/>
+                                </g>
+                                <g class="wheel-spin">
+                                    <circle cx="176" cy="112" r="15" fill="#334155" stroke="#facc15" stroke-width="4"/>
+                                    <circle cx="176" cy="112" r="5" fill="#ef4444"/>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== PANEL KONTROL BAWAH (OLAH VOKAL & JALAN) ==================== -->
+    <footer class="relative z-20 w-full max-w-4xl mx-auto px-3 pb-4 pt-1 flex flex-col items-center gap-2">
+        <!-- Info Target Aktif -->
+        <div class="bg-white/90 px-4 py-1.5 rounded-2xl border-2 border-amber-400 shadow flex items-center gap-3 text-slate-700 font-bold text-sm sm:text-base">
+            <span>Target Terpilih:</span>
+            <span id="activeTargetLabel" class="bg-amber-400 text-amber-950 px-3 py-0.5 rounded-xl text-lg sm:text-xl min-w-[44px] text-center">-</span>
+            <span id="micStatusText" class="text-xs sm:text-sm text-sky-600 font-semibold hidden">Mendengarkan...</span>
+        </div>
+
+        <!-- Baris Tombol Utama -->
+        <div class="flex flex-wrap justify-center items-center gap-3 sm:gap-4 w-full">
+            <!-- Tombol Dengar (Bantuan Contoh Suara) -->
+            <button id="btnListen" onclick="speakTarget()" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-bold text-base sm:text-lg px-5 py-3 rounded-2xl border-4 border-white shadow-[0_6px_0_#0369a1] flex items-center gap-2 cursor-pointer">
+                <span>🔊</span>
+                <span>Dengar</span>
+            </button>
+
+            <!-- Tombol Bicara (Voice Recognition Utama) -->
+            <button id="btnSpeak" onclick="startListening()" class="btn-3d bg-gradient-to-b from-orange-400 to-orange-500 hover:from-orange-300 hover:to-orange-400 text-white font-bold text-lg sm:text-2xl px-7 sm:px-9 py-3.5 rounded-2xl border-4 border-white shadow-[0_6px_0_#c2410c] flex items-center gap-2.5 cursor-pointer">
+                <span>🎤</span>
+                <span>Bicara</span>
+            </button>
+
+            <!-- Tombol Jalan / Stage Berikutnya (Bisa Diklik Kapan Saja) -->
+            <button id="btnDepart" onclick="departToNextStage()" class="btn-3d bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-base sm:text-lg px-5 py-3 rounded-2xl border-4 border-white shadow-[0_6px_0_#047857] flex items-center gap-2 cursor-pointer">
+                <span>🚂</span>
+                <span>Jalan! (Stage Berikutnya)</span>
+            </button>
+        </div>
+
+        <!-- Info Transkrip Suara (Membantu Orang Tua Memantau) -->
+        <div id="transcriptInfo" class="text-xs sm:text-sm text-slate-600 bg-white/75 px-3 py-0.5 rounded-full min-h-[22px]">
+            Siap menerima suara Bahasa Indonesia (id-ID)
+        </div>
+    </footer>
+
+    <!-- ==================== LOGIKA PERMAINAN ==================== -->
+    <script>
+        // ---- Daftar Angka (1-20) & Huruf (A-Z) ----
+        const NUMBER_WORDS = {
+            '1': ['1', 'satu'],
+            '2': ['2', 'dua'],
+            '3': ['3', 'tiga'],
+            '4': ['4', 'empat'],
+            '5': ['5', 'lima'],
+            '6': ['6', 'enam'],
+            '7': ['7', 'tujuh'],
+            '8': ['8', 'delapan'],
+            '9': ['9', 'sembilan'],
+            '10': ['10', 'sepuluh'],
+            '11': ['11', 'sebelas'],
+            '12': ['12', 'dua belas', 'duabelas'],
+            '13': ['13', 'tiga belas', 'tigabelas'],
+            '14': ['14', 'empat belas', 'empatbelas'],
+            '15': ['15', 'lima belas', 'limabelas'],
+            '16': ['16', 'enam belas', 'enambelas'],
+            '17': ['17', 'tujuh belas', 'tujuhbelas'],
+            '18': ['18', 'delapan belas', 'delapanbelas'],
+            '19': ['19', 'sembilan belas', 'sembilanbelas'],
+            '20': ['20', 'dua puluh', 'duapuluh']
+        };
+
+        const LETTER_PRONUNCIATION = {
+            'A': ['a'], 'B': ['b', 'be', 'bi'], 'C': ['c', 'ce', 'se', 'si'],
+            'D': ['d', 'de', 'di'], 'E': ['e', 'i'], 'F': ['f', 'ef'],
+            'G': ['g', 'ge', 'ji'], 'H': ['h', 'ha'], 'I': ['i'],
+            'J': ['j', 'je', 'jei'], 'K': ['k', 'ka'], 'L': ['l', 'el'],
+            'M': ['m', 'em'], 'N': ['n', 'en'], 'O': ['o'],
+            'P': ['p', 'pe', 'pi'], 'Q': ['q', 'ki', 'kyu'], 'R': ['r', 'er'],
+            'S': ['s', 'es'], 'T': ['t', 'te', 'ti'], 'U': ['u'],
+            'V': ['v', 've', 'fe'], 'W': ['w', 'we'], 'X': ['x', 'eks'],
+            'Y': ['y', 'ye', 'wai'], 'Z': ['z', 'zet', 'zed']
+        };
+
+        const ALL_ITEMS = [
+            ...Object.keys(NUMBER_WORDS).map(n => ({ value: n, type: 'angka' })),
+            ...Object.keys(LETTER_PRONUNCIATION).map(l => ({ value: l, type: 'huruf' }))
+        ];
+
+        const WAGON_COLORS = [
+            { bg: 'bg-rose-500', border: 'border-rose-700', text: 'text-rose-600' },
+            { bg: 'bg-sky-500', border: 'border-sky-700', text: 'text-sky-600' },
+            { bg: 'bg-amber-400', border: 'border-amber-600', text: 'text-amber-600' },
+            { bg: 'bg-purple-500', border: 'border-purple-700', text: 'text-purple-600' },
+            { bg: 'bg-teal-500', border: 'border-teal-700', text: 'text-teal-600' }
+        ];
+
+        // ---- State Game ----
+        let stage = 1;
+        let carriages = []; // 9 gerbong per stage
+        let activeCarriageId = null;
+        let collectedCount = 0;
+        let isDeparting = false;
+        let isListening = false;
+        let audioCtx = null;
+        let recognition = null;
+
+        // ---- Elemen DOM ----
+        const stageNumberEl = document.getElementById('stageNumber');
+        const collectedCountEl = document.getElementById('collectedCount');
+        const feedbackBanner = document.getElementById('feedbackBanner');
+        const activeTargetLabel = document.getElementById('activeTargetLabel');
+        const micStatusText = document.getElementById('micStatusText');
+        const transcriptInfo = document.getElementById('transcriptInfo');
+        const btnSpeak = document.getElementById('btnSpeak');
+        const mainTrain = document.getElementById('mainTrain');
+        const attachedWagonsEl = document.getElementById('attachedWagons');
+
+        // ---- Audio Effects (Web Audio API) ----
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playHappyChime() {
+            initAudio();
+            const now = audioCtx.currentTime;
+            [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now + i * 0.08);
+                gain.gain.setValueAtTime(0.22, now + i * 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.08 + 0.3);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now + i * 0.08);
+                osc.stop(now + i * 0.08 + 0.32);
+            });
+        }
+
+        function playTrainHorn() {
+            initAudio();
+            const now = audioCtx.currentTime;
+            [0, 0.38].forEach(delay => {
+                const osc1 = audioCtx.createOscillator();
+                const osc2 = audioCtx.createOscillator();
+                const filter = audioCtx.createBiquadFilter();
+                const gain = audioCtx.createGain();
+                osc1.type = 'sawtooth';
+                osc2.type = 'sawtooth';
+                osc1.frequency.setValueAtTime(349.23, now + delay);
+                osc2.frequency.setValueAtTime(440.00, now + delay);
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(950, now + delay);
+                gain.gain.setValueAtTime(0.001, now + delay);
+                gain.gain.linearRampToValueAtTime(0.18, now + delay + 0.05);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.32);
+                osc1.connect(filter);
+                osc2.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc1.start(now + delay);
+                osc2.start(now + delay);
+                osc1.stop(now + delay + 0.34);
+                osc2.stop(now + delay + 0.34);
+            });
+        }
+
+        function playSoftTryAgain() {
+            initAudio();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(260, now);
+            osc.frequency.exponentialRampToValueAtTime(190, now + 0.2);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.24);
+        }
+
+        // ---- Speech Synthesis (id-ID) ----
+        function speak(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'id-ID';
+            u.rate = 0.85;
+            u.pitch = 1.1;
+            window.speechSynthesis.speak(u);
+        }
+
+        function speakTarget() {
+            const target = carriages.find(c => c.id === activeCarriageId && !c.collected);
+            if (!target) {
+                setFeedback('Pilih gerbong dulu ya, atau tekan Jalan!', 'border-sky-300 text-slate-700');
+                return;
+            }
+            const label = target.type === 'angka' ? 'angka' : 'huruf';
+            speak(`${label} ${target.value}`);
+            setFeedback(`Dengarkan contoh: "${label} ${target.value}". Ayo tirukan!`, 'border-sky-400 text-sky-800');
+        }
+
+        // ---- Speech Recognition (id-ID) ----
+        function setupRecognition() {
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) {
+                transcriptInfo.textContent = 'Browser ini belum mendukung mikrofon suara. Gunakan Chrome / Edge.';
+                return null;
+            }
+            const rec = new SpeechRec();
+            rec.lang = 'id-ID';
+            rec.interimResults = false;
+            rec.maxAlternatives = 5;
+
+            rec.onstart = () => {
+                isListening = true;
+                btnSpeak.classList.add('mic-listening');
+                micStatusText.classList.remove('hidden');
+                transcriptInfo.textContent = 'Silakan ucapkan dengan lantang...';
+            };
+
+            rec.onend = () => {
+                isListening = false;
+                btnSpeak.classList.remove('mic-listening');
+                micStatusText.classList.add('hidden');
+            };
+
+            rec.onerror = (e) => {
+                isListening = false;
+                btnSpeak.classList.remove('mic-listening');
+                micStatusText.classList.add('hidden');
+                transcriptInfo.textContent = 'Suara belum terdengar jelas. Coba tekan Bicara lagi ya.';
+            };
+
+            rec.onresult = (event) => {
+                const results = [];
+                for (let i = 0; i < event.results[0].length; i++) {
+                    results.push(event.results[0][i].transcript.trim().toLowerCase());
+                }
+                transcriptInfo.textContent = `Terdengar: "${results[0]}"`;
+                evaluateSpeech(results);
+            };
+            return rec;
+        }
+
+        function startListening() {
+            initAudio();
+            if (isDeparting) return;
+
+            const target = carriages.find(c => c.id === activeCarriageId && !c.collected);
+            if (!target) {
+                setFeedback('Semua gerbong sudah naik! Tekan Jalan! untuk stage berikutnya.', 'border-emerald-400 text-emerald-700');
+                return;
+            }
+
+            if (!recognition) recognition = setupRecognition();
+            if (!recognition) return;
+
+            if (isListening) {
+                recognition.stop();
+                return;
+            }
+            try {
+                recognition.start();
+            } catch (err) {
+                recognition.stop();
+            }
+        }
+
+        // ---- Evaluasi Pengucapan ----
+        function evaluateSpeech(candidates) {
+            const target = carriages.find(c => c.id === activeCarriageId && !c.collected);
+            if (!target) return;
+
+            let accepted = [];
+            if (target.type === 'angka') {
+                accepted = NUMBER_WORDS[target.value] || [target.value];
+            } else {
+                accepted = LETTER_PRONUNCIATION[target.value] || [target.value.toLowerCase()];
+            }
+
+            const matched = candidates.some(spoken => {
+                const clean = spoken.replace(/[.,!?]/g, '').trim();
+                return accepted.some(acc => clean === acc || clean.includes(acc));
+            });
+
+            if (matched) {
+                collectCarriage(target);
+            } else {
+                playSoftTryAgain();
+                const el = document.getElementById(`carriage-${target.id}`);
+                if (el) {
+                    el.classList.remove('shake');
+                    void el.offsetWidth;
+                    el.classList.add('shake');
+                }
+                setFeedback(`Belum tepat, ayo coba sebutkan "${target.value}" lagi!`, 'border-orange-400 text-orange-700');
+                speak(`Coba lagi ya, sebutkan ${target.value}`);
+            }
+        }
+
+        // ---- Menggabungkan Gerbong ke Kereta Utama ----
+        function collectCarriage(target) {
+            target.collected = true;
+            collectedCount++;
+            collectedCountEl.textContent = `${collectedCount} / 9`;
+
+            playHappyChime();
+            spawnConfetti();
+
+            const el = document.getElementById(`carriage-${target.id}`);
+            if (el) {
+                el.style.opacity = '0.25';
+                el.style.pointerEvents = 'none';
+                el.classList.remove('wagon-active');
+            }
+
+            // Tambahkan mini gerbong ke belakang lokomotif
+            const mini = document.createElement('div');
+            mini.className = `${target.color.bg} border-2 ${target.color.border} rounded-lg w-8 h-8 sm:w-11 sm:h-10 flex items-center justify-center shadow-md shrink-0 relative`;
+            mini.innerHTML = `<span class="bg-white ${target.color.text} font-bold text-xs sm:text-sm rounded px-1">${target.value}</span>`;
+            attachedWagonsEl.appendChild(mini);
+
+            setFeedback(`Hebat! Gerbong "${target.value}" sudah bergabung ke kereta!`, 'border-emerald-400 text-emerald-700');
+            speak(`Hebat! ${target.value}!`);
+
+            // Pilih otomatis gerbong berikutnya yang tersisa (bebas / tetap bisa diklik yang lain)
+            const nextRemaining = carriages.find(c => !c.collected);
+            if (nextRemaining) {
+                selectCarriage(nextRemaining.id, false);
+            } else {
+                activeCarriageId = null;
+                activeTargetLabel.textContent = '✓';
+                setFeedback('Semua 9 gerbong lengkap! Ayo tekan tombol Jalan!', 'border-emerald-500 text-emerald-800');
+            }
+        }
+
+        // ---- Inisialisasi Stage Baru ----
+        function initStage() {
+            isDeparting = false;
+            collectedCount = 0;
+            collectedCountEl.textContent = '0 / 9';
+            stageNumberEl.textContent = stage;
+            attachedWagonsEl.innerHTML = '';
+
+            // Reset posisi kereta utama
+            mainTrain.style.transition = 'none';
+            mainTrain.classList.remove('train-depart');
+            mainTrain.classList.add('paused');
+            void mainTrain.offsetWidth;
+            mainTrain.style.transition = '';
+
+            // Bersihkan cabang
+            for (let b = 0; b < 3; b++) {
+                const container = document.getElementById(`branch-${b}`);
+                const label = container.querySelector('span');
+                container.innerHTML = '';
+                if (label) container.appendChild(label);
+            }
+
+            // Pilih 9 item acak unik (campuran Huruf A-Z & Angka 1-20)
+            const shuffled = [...ALL_ITEMS].sort(() => Math.random() - 0.5).slice(0, 9);
+            carriages = shuffled.map((item, idx) => ({
+                id: idx,
+                branch: Math.floor(idx / 3),
+                value: item.value,
+                type: item.type,
+                collected: false,
+                color: WAGON_COLORS[idx % WAGON_COLORS.length]
+            }));
+
+            // Render 3 gerbong per cabang
+            carriages.forEach(c => {
+                const branchEl = document.getElementById(`branch-${c.branch}`);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `carriage-${c.id}`;
+                btn.onclick = () => selectCarriage(c.id, true);
+                btn.className = `relative flex flex-col items-center cursor-pointer transition-all duration-200 rounded-xl p-0.5 focus:outline-none`;
+                btn.innerHTML = `
+                    <div class="w-12 h-11 sm:w-16 sm:h-14 md:w-18 md:h-16 ${c.color.bg} border-4 ${c.color.border} rounded-xl flex items-center justify-center shadow-md hover:-translate-y-1 transition-transform">
+                        <span class="bg-white ${c.color.text} font-bold text-lg sm:text-2xl rounded-lg w-9 h-8 sm:w-12 sm:h-10 flex items-center justify-center shadow-inner">${c.value}</span>
+                    </div>
+                    <div class="flex gap-3 sm:gap-5 -mt-1.5 pointer-events-none">
+                        <div class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-slate-700 border-2 border-yellow-400"></div>
+                        <div class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-slate-700 border-2 border-yellow-400"></div>
+                    </div>
+                `;
+                branchEl.appendChild(btn);
+            });
+
+            // Pilih gerbong pertama sebagai default (anak bebas mengganti ke gerbong mana pun)
+            selectCarriage(0, false);
+            setFeedback(`Stage ${stage}: Ketuk gerbong mana saja, lalu tekan Bicara!`, 'border-sky-300 text-slate-700');
+        }
+
+        // ---- Memilih Gerbong Secara Bebas ----
+        function selectCarriage(id, showToast) {
+            if (isDeparting) return;
+            const target = carriages.find(c => c.id === id && !c.collected);
+            if (!target) return;
+
+            document.querySelectorAll('[id^="carriage-"]').forEach(el => el.classList.remove('wagon-active'));
+            const el = document.getElementById(`carriage-${id}`);
+            if (el) el.classList.add('wagon-active');
+
+            activeCarriageId = id;
+            activeTargetLabel.textContent = target.value;
+            if (showToast) {
+                const label = target.type === 'angka' ? 'angka' : 'huruf';
+                setFeedback(`Gerbong ${label} "${target.value}" dipilih! Tekan Bicara ya.`, 'border-amber-400 text-amber-800');
+            }
+        }
+
+        // ---- Berangkat ke Stage Berikutnya (Tanpa Status Gagal) ----
+        function departToNextStage() {
+            if (isDeparting) return;
+            initAudio();
+            if (isListening && recognition) recognition.stop();
+            isDeparting = true;
+
+            // Pesan positif meskipun tidak lengkap
+            const msg = collectedCount === 9
+                ? `Luar biasa! Kereta membawa semua 9 gerbong ke Stage ${stage + 1}!`
+                : `Hebat! Kereta membawa ${collectedCount} dari 9 gerbong. Ayo jalan ke stage berikutnya!`;
+
+            setFeedback(msg, 'border-emerald-500 text-emerald-800');
+            speak(msg);
+
+            playTrainHorn();
+            mainTrain.classList.remove('paused');
+            mainTrain.classList.add('train-depart');
+
+            setTimeout(() => {
+                stage++;
+                initStage();
+            }, 2800);
+        }
+
+        function setFeedback(html, extraClasses) {
+            feedbackBanner.innerHTML = html;
+            feedbackBanner.className = `bg-white/95 font-bold text-sm sm:text-lg px-5 py-1.5 rounded-full border-4 shadow-md text-center transition-all duration-300 ${extraClasses}`;
+        }
+
+        function spawnConfetti() {
+            const colors = ['#f43f5e', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#a855f7'];
+            for (let i = 0; i < 36; i++) {
+                const c = document.createElement('div');
+                c.className = 'confetti';
+                c.style.left = Math.random() * 100 + 'vw';
+                c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                c.style.animationDuration = (Math.random() * 1.4 + 1.2) + 's';
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 2800);
+            }
+        }
+
+        // Mulai Stage 1 saat halaman dibuka
+        window.addEventListener('DOMContentLoaded', () => {
+            initStage();
+        });
+    </script>
+</body>
+</html>
